@@ -1,0 +1,450 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up - HomeMaid Finder{% endblock %}
+{% block content %}
+<style>
+    .signup-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+        min-height: calc(100vh - 300px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .signup-content {
+        width: 100%;
+        text-align: center;
+    }
+
+    .header-section {
+        margin-bottom: 3rem;
+        animation: fadeInDown 0.6s ease;
+    }
+
+    .header-section h1 {
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, #5ac3b0, #3a9b8a);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        margin-bottom: 1rem;
+    }
+
+    .header-section p {
+        color: #666;
+        font-size: 1.1rem;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .options-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .option-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        animation: fadeInUp 0.6s ease;
+        animation-fill-mode: both;
+    }
+
+    .option-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .option-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .option-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .option-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        transition: all 0.3s ease;
+    }
+
+    .option-card.homeowner::before {
+        background: linear-gradient(90deg, #5ac3b0, #3a9b8a);
+    }
+
+    .option-card.maid::before {
+        background: linear-gradient(90deg, #de5935, #c44a2a);
+    }
+
+    .option-card:hover::before {
+        height: 8px;
+    }
+
+    .option-icon {
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+
+    .option-card:hover .option-icon {
+        transform: scale(1.1);
+    }
+
+    .option-card h3 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+
+    .option-card.homeowner h3 {
+        color: #5ac3b0;
+    }
+
+    .option-card.maid h3 {
+        color: #de5935;
+    }
+
+    .description {
+        color: #666;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        min-height: 80px;
+    }
+
+    .feature-list {
+        text-align: left;
+        margin: 1.5rem 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .feature-list li {
+        padding: 0.5rem 0;
+        color: #555;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .feature-list li::before {
+        content: "✓";
+        color: #5ac3b0;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .option-card.maid .feature-list li::before {
+        color: #de5935;
+    }
+
+    .btn-signup {
+        display: inline-block;
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+        width: 100%;
+        text-align: center;
+    }
+
+    .btn-homeowner {
+        background: #5ac3b0;
+        color: white;
+        border: 2px solid #5ac3b0;
+    }
+
+    .btn-homeowner:hover {
+        background: transparent;
+        color: #5ac3b0;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(90,195,176,0.3);
+    }
+
+    .btn-maid {
+        background: #de5935;
+        color: white;
+        border: 2px solid #de5935;
+    }
+
+    .btn-maid:hover {
+        background: transparent;
+        color: #de5935;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(222,89,53,0.3);
+    }
+
+    .stats-badge {
+        position: absolute;
+        top: 20px;
+        right: -30px;
+        background: #f7cd46;
+        color: #333;
+        padding: 0.3rem 2rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        transform: rotate(45deg);
+        width: 120px;
+        text-align: center;
+    }
+
+    .trust-section {
+        margin-top: 4rem;
+        padding: 2rem;
+        background: linear-gradient(135deg, #f8f9fa, white);
+        border-radius: 20px;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .trust-section h4 {
+        color: #333;
+        margin-bottom: 1.5rem;
+        font-size: 1.2rem;
+    }
+
+    .trust-features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .trust-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .trust-icon {
+        font-size: 2rem;
+    }
+
+    .trust-text {
+        font-size: 0.85rem;
+        color: #666;
+        text-align: center;
+    }
+
+    /* Already have account section */
+    .login-redirect {
+        margin-top: 3rem;
+        text-align: center;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 15px;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .login-redirect p {
+        color: #666;
+        margin-bottom: 1rem;
+    }
+
+    .btn-login {
+        display: inline-block;
+        padding: 0.6rem 1.5rem;
+        background: transparent;
+        border: 2px solid #5ac3b0;
+        color: #5ac3b0;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-login:hover {
+        background: #5ac3b0;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .signup-container {
+            padding: 2rem 1rem;
+        }
+        
+        .header-section h1 {
+            font-size: 2rem;
+        }
+        
+        .options-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .option-card {
+            padding: 2rem 1.5rem;
+        }
+        
+        .option-icon {
+            font-size: 3rem;
+        }
+        
+        .option-card h3 {
+            font-size: 1.5rem;
+        }
+        
+        .trust-features {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .trust-features {
+            grid-template-columns: 1fr;
+        }
+        
+        .description {
+            min-height: auto;
+        }
+    }
+</style>
+
+<div class="signup-container">
+    <div class="signup-content">
+        <!-- Header Section -->
+        <div class="header-section">
+            <h1>✨ Join HomeMaid Finder ✨</h1>
+            <p>Choose how you want to use the platform and start your journey with us</p>
+        </div>
+
+        <!-- Options Grid -->
+        <div class="options-grid">
+            <!-- Homeowner Option -->
+            <div class="option-card homeowner" onclick="window.location.href=''">
+                <div class="stats-badge">POPULAR</div>
+                <div class="option-icon">🏠</div>
+                <h3>Home Owner</h3>
+                <div class="description">
+                    Find trusted, verified maids for your home needs. Book cleaning, cooking, laundry and more services.
+                </div>
+                <ul class="feature-list">
+                    <li>Find verified and trusted maids</li>
+                    <li>Easy online booking system</li>
+                    <li>Secure payments</li>
+                    <li>Rate and review services</li>
+                    <li>24/7 customer support</li>
+                </ul>
+                <a href="{% url 'homeowner_signup' %}" class="btn-signup btn-homeowner">
+                    Sign Up as Home Owner →
+                </a>
+            </div>
+
+            <!-- Maid Option -->
+            <div class="option-card maid" onclick="window.location.href='{% url  %}'">
+                <div class="option-icon">🧹</div>
+                <h3>Home Maid</h3>
+                <div class="description">
+                    Offer your professional services, connect with homeowners, and grow your business.
+                </div>
+                <ul class="feature-list">
+                    <li>Get more clients and grow business</li>
+                    <li>Set your own schedule and rates</li>
+                    <li>Receive instant booking alerts</li>
+                    <li>Build your reputation with reviews</li>
+                    <li>Secure payment protection</li>
+                </ul>
+                <a href="{% url 'maid_signup' %}" class="btn-signup btn-maid">
+                    Sign Up as Maid →
+                </a>
+            </div>
+        </div>
+
+        <!-- Trust Section -->
+        <div class="trust-section">
+            <h4>Why Choose HomeMaid Finder?</h4>
+            <div class="trust-features">
+                <div class="trust-item">
+                    <div class="trust-icon">✅</div>
+                    <div class="trust-text">100% Verified Profiles</div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon">🔒</div>
+                    <div class="trust-text">Secure Payments</div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon">⭐</div>
+                    <div class="trust-text">Real Customer Reviews</div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon">🚀</div>
+                    <div class="trust-text">Fast & Easy Booking</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Redirect -->
+        <div class="login-redirect">
+            <p>Already have an account?</p>
+            <a href="{% url 'login' %}" class="btn-login">
+                Login to Your Account →
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add click animation to cards
+    const cards = document.querySelectorAll('.option-card');
+    cards.forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Don't trigger if clicking on the link itself
+            if (e.target.tagName !== 'A') {
+                const link = this.querySelector('a');
+                if (link) {
+                    window.location.href = link.href;
+                }
+            }
+        });
+    });
+
+    // Add hover sound effect (optional - remove if not needed)
+    // cards.forEach(card => {
+    //     card.addEventListener('mouseenter', () => {
+    //         // Optional: Add subtle sound effect here
+    //     });
+    // });
+</script>
+{% endblock %}

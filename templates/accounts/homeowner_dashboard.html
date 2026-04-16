@@ -1,0 +1,542 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings - HomeMaid Finder{% endblock %}
+{% block content %}
+<style>
+    .bookings-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h2 {
+        font-size: 2rem;
+        color: #333;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .page-header p {
+        color: #666;
+        font-size: 1rem;
+    }
+
+    /* Stats Overview */
+    .stats-overview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-box {
+        background: white;
+        padding: 1.2rem;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease;
+        border-top: 3px solid;
+    }
+
+    .stat-box:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .stat-box.total { border-top-color: #5ac3b0; }
+    .stat-box.pending { border-top-color: #f7cd46; }
+    .stat-box.completed { border-top-color: #28a745; }
+    .stat-box.cancelled { border-top-color: #de5935; }
+
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 0.3rem;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Filter Tabs */
+    .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 0.5rem;
+    }
+
+    .filter-tab {
+        padding: 0.5rem 1.2rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #666;
+        transition: all 0.3s ease;
+        border-radius: 20px;
+    }
+
+    .filter-tab:hover {
+        color: #5ac3b0;
+        background: rgba(90,195,176,0.1);
+    }
+
+    .filter-tab.active {
+        background: #5ac3b0;
+        color: white;
+    }
+
+    /* Bookings Grid */
+    .bookings-grid {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .booking-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .booking-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .booking-header {
+        background: linear-gradient(135deg, #f8f9fa, white);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .booking-id {
+        font-weight: 600;
+        color: #5ac3b0;
+        font-size: 0.9rem;
+    }
+
+    .booking-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .booking-body {
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 1.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .maid-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .maid-avatar {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #5ac3b0, #3a9b8a);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: white;
+    }
+
+    .maid-details h4 {
+        margin-bottom: 0.25rem;
+        color: #333;
+    }
+
+    .maid-details p {
+        color: #666;
+        font-size: 0.85rem;
+    }
+
+    .service-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .service-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #555;
+        font-size: 0.9rem;
+    }
+
+    .booking-amount {
+        text-align: right;
+    }
+
+    .amount {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #de5935;
+    }
+
+    .rate {
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .booking-footer {
+        background: #fafafa;
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .badge-confirmed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-completed {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .badge-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .btn-sm {
+        padding: 0.4rem 1rem;
+        font-size: 0.85rem;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+
+    .btn-danger {
+        background: #de5935;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #c44a2a;
+        transform: translateY(-2px);
+    }
+
+    .btn-coral {
+        background: #f7cd46;
+        color: #333;
+    }
+
+    .btn-coral:hover {
+        background: #e5b830;
+        transform: translateY(-2px);
+    }
+
+    .btn-outline {
+        background: transparent;
+        border: 2px solid #5ac3b0;
+        color: #5ac3b0;
+    }
+
+    .btn-outline:hover {
+        background: #5ac3b0;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem;
+        background: white;
+        border-radius: 15px;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .bookings-container {
+            padding: 1rem;
+        }
+
+        .booking-body {
+            grid-template-columns: 1fr;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        .maid-info {
+            justify-content: center;
+        }
+
+        .booking-amount {
+            text-align: center;
+        }
+
+        .stats-overview {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .filter-tabs {
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-overview {
+            grid-template-columns: 1fr;
+        }
+        
+        .booking-header {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="bookings-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2>
+            📅 My Bookings
+            <span style="font-size: 0.9rem; background: #5ac3b0; color: white; padding: 0.2rem 0.6rem; border-radius: 20px;">
+                {{ bookings|length }} Total
+            </span>
+        </h2>
+        <p>Manage and track all your service bookings in one place</p>
+    </div>
+
+    <!-- Statistics Overview -->
+    {% with total=bookings|length pending=bookings|length completed=bookings|length cancelled=bookings|length %}
+    <div class="stats-overview">
+        <div class="stat-box total">
+            <div class="stat-number">{{ bookings|length }}</div>
+            <div class="stat-label">Total Bookings</div>
+        </div>
+        <div class="stat-box pending">
+            <div class="stat-number">
+                {{ bookings|length }}
+            </div>
+            <div class="stat-label">Active Bookings</div>
+        </div>
+        <div class="stat-box completed">
+            <div class="stat-number">
+                {{ bookings|length }}
+            </div>
+            <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-box cancelled">
+            <div class="stat-number">
+                ₹{{ total|floatformat:0 }}
+            </div>
+            <div class="stat-label">Total Spent</div>
+        </div>
+    </div>
+    {% endwith %}
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterBookings('all')">All</button>
+        <button class="filter-tab" onclick="filterBookings('pending')">⏳ Pending</button>
+        <button class="filter-tab" onclick="filterBookings('confirmed')">✓ Confirmed</button>
+        <button class="filter-tab" onclick="filterBookings('in_progress')">🔄 In Progress</button>
+        <button class="filter-tab" onclick="filterBookings('completed')">✅ Completed</button>
+        <button class="filter-tab" onclick="filterBookings('cancelled')">❌ Cancelled</button>
+    </div>
+
+    <!-- Bookings Grid -->
+    <div class="bookings-grid" id="bookingsGrid">
+        {% for b in bookings %}
+        <div class="booking-card" data-status="{{ b.status }}">
+            <div class="booking-header">
+                <span class="booking-id">Booking #{{ b.pk }}</span>
+                <div class="booking-status">
+                    <span class="badge badge-{{ b.status }}">
+                        {% if b.status == 'pending' %}⏳ Pending
+                        {% elif b.status == 'confirmed' %}✓ Confirmed
+                        {% elif b.status == 'in_progress' %}🔄 In Progress
+                        {% elif b.status == 'completed' %}✅ Completed
+                        {% elif b.status == 'cancelled' %}❌ Cancelled
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="booking-body">
+                <div class="maid-info">
+                    <div class="maid-avatar">
+                        {{ b.maid.get_full_name|first }}
+                    </div>
+                    <div class="maid-details">
+                        <h4>{{ b.maid.get_full_name }}</h4>
+                        <p>⭐ {{ b.maid.rating|default:"New" }} • {{ b.maid.experience_years|default:"0" }} yrs exp</p>
+                    </div>
+                </div>
+                
+                <div class="service-details">
+                    <div class="service-item">
+                        <span>🛠️</span> {{ b.service }}
+                    </div>
+                    <div class="service-item">
+                        <span>📅</span> {{ b.date|date:"l, F d, Y" }}
+                    </div>
+                    <div class="service-item">
+                        <span>⏰</span> {{ b.time|default:"Flexible timing" }}
+                    </div>
+                    <div class="service-item">
+                        <span>📍</span> {{ b.location|default:"To be confirmed" }}
+                    </div>
+                </div>
+                
+                <div class="booking-amount">
+                    <div class="amount">₹{{ b.total_price }}</div>
+                    <div class="rate">Total amount</div>
+                </div>
+            </div>
+            
+            <div class="booking-footer">
+                {% if b.status == 'pending' %}
+                    <a href="{% url 'update_booking_status' b.pk 'cancelled' %}" 
+                       class="btn-sm btn-danger"
+                       onclick="return confirm('Are you sure you want to cancel this booking?')">
+                        ❌ Cancel Booking
+                    </a>
+                {% elif b.status == 'confirmed' %}
+                    <a href="#" class="btn-sm btn-outline" onclick="alert('Contact maid for details')">
+                        📞 Contact Maid
+                    </a>
+                    <a href="{% url 'update_booking_status' b.pk 'cancelled' %}" 
+                       class="btn-sm btn-danger"
+                       onclick="return confirm('Are you sure you want to cancel this confirmed booking?')">
+                        ❌ Cancel
+                    </a>
+                {% elif b.status == 'in_progress' %}
+                    <!-- <a href="#" class="btn-sm btn-outline" onclick="alert('Service in progress')">
+                        🔄 Track Progress
+                    </a> -->
+                {% elif b.status == 'completed' and not b.review %}
+                    <a href="{% url 'add_review' b.pk %}" class="btn-sm btn-coral">
+                        ⭐ Write a Review
+                    </a>
+                    <a href="#" class="btn-sm btn-outline" onclick="alert('Book again feature coming soon!')">
+                        🔄 Book Again
+                    </a>
+                {% elif b.status == 'completed' and b.review %}
+                    <span style="color: #5ac3b0; font-size: 0.85rem;">
+                        ✓ Review Submitted
+                    </span>
+                    <a href="#" class="btn-sm btn-outline" onclick="alert('Book again feature coming soon!')">
+                        🔄 Book Again
+                    </a>
+                {% else %}
+                    <span style="color: #999;">— No actions available —</span>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No Bookings Yet</h3>
+            <p style="color: #666; margin: 0.5rem 0 1rem;">You haven't made any bookings so far.</p>
+            <a href="{% url 'search_maids' %}" class="btn-sm" style="background: #5ac3b0; color: white; padding: 0.6rem 1.5rem;">
+                🔍 Find a Maid
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function filterBookings(status) {
+        // Update active tab
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        // Filter bookings
+        const bookings = document.querySelectorAll('.booking-card');
+        let visibleCount = 0;
+        
+        bookings.forEach(booking => {
+            if (status === 'all') {
+                booking.style.display = 'block';
+                visibleCount++;
+            } else {
+                const bookingStatus = booking.getAttribute('data-status');
+                if (bookingStatus === status) {
+                    booking.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    booking.style.display = 'none';
+                }
+            }
+        });
+        
+        // Show/hide empty message if needed
+        const grid = document.getElementById('bookingsGrid');
+        const existingEmpty = grid.querySelector('.no-results');
+        
+        if (visibleCount === 0 && status !== 'all') {
+            if (!existingEmpty) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'empty-state no-results';
+                emptyMsg.innerHTML = `
+                    <div class="empty-icon">🔍</div>
+                    <h3>No ${status} bookings found</h3>
+                    <p style="color: #666;">Try a different filter category</p>
+                `;
+                grid.appendChild(emptyMsg);
+            }
+        } else if (existingEmpty) {
+            existingEmpty.remove();
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,647 @@
+{% extends 'base.html' %}
+{% block title %}Maid Dashboard - HomeMaid Finder{% endblock %}
+{% block content %}
+<style>
+    :root {
+        --teal: #5ac3b0;
+        --coral: #de5935;
+        --yellow: #f7cd46;
+        --teal-dark: #3a9b8a;
+        --coral-dark: #c44a2a;
+        --yellow-dark: #e5b830;
+        --gray-bg: #f8f9fa;
+        --border: #e0e0e0;
+        --text-dark: #333;
+        --text-light: #666;
+    }
+
+    .dashboard {
+        display: flex;
+        min-height: calc(100vh - 200px);
+        background: var(--gray-bg);
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+        width: 300px;
+        background: white;
+        box-shadow: 2px 0 20px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 70px;
+        height: fit-content;
+        border-radius: 0 20px 20px 0;
+    }
+
+    .profile-section {
+        padding: 2rem 1.5rem;
+        text-align: center;
+        background: linear-gradient(135deg, rgba(90,195,176,0.05) 0%, rgba(222,89,53,0.05) 100%);
+        border-bottom: 2px solid var(--border);
+    }
+
+    .avatar-large {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: white;
+        box-shadow: 0 5px 20px rgba(90,195,176,0.3);
+        transition: transform 0.3s ease;
+    }
+
+    .avatar-large:hover {
+        transform: scale(1.05);
+    }
+
+    .profile-section h3 {
+        margin-bottom: 0.25rem;
+        color: var(--text-dark);
+        font-size: 1.3rem;
+    }
+
+    .profile-section .service-tag {
+        display: inline-block;
+        background: var(--yellow);
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin: 0.5rem 0;
+    }
+
+    .rating-display {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .stars {
+        color: var(--yellow);
+        font-weight: 600;
+    }
+
+    .review-count {
+        color: var(--text-light);
+        font-size: 0.85rem;
+    }
+
+    .nav-items {
+        padding: 1rem 0;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem 1.5rem;
+        color: var(--text-light);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+        font-weight: 500;
+    }
+
+    .nav-item:hover {
+        background: rgba(90,195,176,0.05);
+        color: var(--teal);
+        border-left-color: var(--teal);
+        padding-left: 1.8rem;
+    }
+
+    .nav-item.active {
+        background: linear-gradient(90deg, rgba(90,195,176,0.1) 0%, transparent 100%);
+        color: var(--teal);
+        border-left-color: var(--teal);
+        font-weight: 600;
+    }
+
+    /* Main Content */
+    .dash-content {
+        flex: 1;
+        padding: 2rem;
+        max-width: calc(100% - 300px);
+    }
+
+    .welcome-header {
+        margin-bottom: 2rem;
+    }
+
+    .welcome-header h2 {
+        font-size: 2rem;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-header p {
+        color: var(--text-light);
+        font-size: 1rem;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--teal), var(--yellow), var(--coral));
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .stat-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-card.total .stat-number { color: var(--teal); }
+    .stat-card.pending .stat-number { color: var(--yellow-dark); }
+    .stat-card.completed .stat-number { color: #28a745; }
+    .stat-card.earnings .stat-number { color: var(--coral); }
+
+    .stat-label {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+
+    /* Section Header */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 2rem 0 1rem;
+    }
+
+    .section-header h3 {
+        font-size: 1.5rem;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .view-all {
+        color: var(--teal);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .view-all:hover {
+        color: var(--coral);
+    }
+
+    /* Table Styles */
+    .table-wrap {
+        overflow-x: auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+
+    thead {
+        background: linear-gradient(135deg, #f8f9fa, #f0f0f0);
+        border-bottom: 2px solid var(--teal);
+    }
+
+    th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.9rem;
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    tr:hover {
+        background: rgba(90,195,176,0.03);
+    }
+
+    .client-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .client-avatar {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 0.8rem;
+    }
+
+    /* Badges */
+    .badge {
+        display: inline-block;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .badge-confirmed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-in_progress {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .badge-completed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    /* Buttons */
+    .btn-sm {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+        margin: 0.2rem;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        font-weight: 500;
+    }
+
+    .btn-primary {
+        background: var(--teal);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--teal-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 3px 10px rgba(90,195,176,0.3);
+    }
+
+    .btn-danger {
+        background: var(--coral);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: var(--coral-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 3px 10px rgba(222,89,53,0.3);
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #218838;
+        transform: translateY(-2px);
+    }
+
+    /* Quick Tips */
+    .quick-tips {
+        margin-top: 2rem;
+        background: linear-gradient(135deg, white, #f8f9fa);
+        padding: 1.5rem;
+        border-radius: 15px;
+        border-left: 4px solid var(--yellow);
+    }
+
+    .quick-tips h4 {
+        color: var(--teal);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .tips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-light);
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dashboard {
+            flex-direction: column;
+        }
+        
+        .sidebar {
+            width: 100%;
+            position: static;
+            border-radius: 0;
+            margin-bottom: 1rem;
+        }
+        
+        .dash-content {
+            max-width: 100%;
+            padding: 1rem;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+        }
+        
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        
+        .tips-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .btn-sm {
+            display: inline-block;
+            margin: 0.2rem;
+        }
+    }
+</style>
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="profile-section">
+            <div class="avatar-large">
+                {{ user.first_name|first }}{{ user.last_name|first }}
+            </div>
+            <h3>{{ user.get_full_name }}</h3>
+            <div class="service-tag">{{ profile.get_services_display }}</div>
+            <div class="rating-display">
+                <span class="stars">⭐ {{ profile.rating|default:"0.0" }}</span>
+                <span class="review-count">({{ profile.total_reviews|default:"0" }} reviews)</span>
+            </div>
+        </div>
+        
+        <div class="nav-items">
+            <a href="{% url 'maid_dashboard' %}" class="nav-item active">
+                <span>📊</span> Dashboard
+            </a>
+            <a href="{% url 'maid_profile_edit' %}" class="nav-item">
+                <span>👤</span> Edit Profile
+            </a>
+            <a href="{% url 'logout' %}" class="nav-item">
+                <span>🚪</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dash-content">
+        <div class="welcome-header">
+            <h2>Welcome back, {{ user.first_name }}! 👋</h2>
+            <p>Here's what's happening with your maid services today.</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card total" onclick="filterBookings('all')">
+                <div class="stat-icon">📋</div>
+                <div class="stat-number">{{ stats.total|default:"0" }}</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+            <div class="stat-card pending" onclick="filterBookings('pending')">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-number">{{ stats.pending|default:"0" }}</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+            <div class="stat-card completed" onclick="filterBookings('completed')">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number">{{ stats.completed|default:"0" }}</div>
+                <div class="stat-label">Completed Jobs</div>
+            </div>
+            <div class="stat-card earnings">
+                <div class="stat-icon">💰</div>
+                <div class="stat-number">₹{{ stats.earnings|default:"0" }}</div>
+                <div class="stat-label">Total Earnings</div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings Section -->
+        <div class="section-header">
+            <h3>
+                <span>📋</span> Recent Bookings
+            </h3>
+            <a href="{% url 'my_bookings' %}" class="view-all">View All Bookings →</a>
+        </div>
+
+        <div class="table-wrap">
+            <table id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Client</th>
+                        <th>Service</th>
+                        <th>Date & Time</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr data-status="{{ b.status }}">
+                        <td><strong>#{{ b.pk }}</strong></td>
+                        <td>
+                            <div class="client-info">
+                                <div class="client-avatar">{{ b.homeowner.get_full_name|first }}</div>
+                                <span>{{ b.homeowner.get_full_name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ b.service }}</td>
+                        <td>
+                            {{ b.date|date:"M d, Y" }}<br>
+                            <small style="color: var(--text-light);">{{ b.time|default:"Flexible" }}</small>
+                        </td>
+                        <td><strong style="color: var(--coral);">₹{{ b.total_price }}</strong></td>
+                        <td>
+                            <span class="badge badge-{{ b.status }}">
+                                {% if b.status == 'pending' %}⏳ Pending
+                                {% elif b.status == 'confirmed' %}✓ Confirmed
+                                {% elif b.status == 'in_progress' %}🔄 In Progress
+                                {% elif b.status == 'completed' %}✅ Completed
+                                {% elif b.status == 'cancelled' %}❌ Cancelled
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.3rem; flex-wrap: wrap;">
+                                {% if b.status == 'pending' %}
+                                    <a href="{% url 'update_booking_status' b.pk 'confirmed' %}" 
+                                       class="btn-sm btn-primary"
+                                       onclick="return confirm('Accept this booking?')">
+                                        ✓ Accept
+                                    </a>
+                                    <a href="{% url 'update_booking_status' b.pk 'cancelled' %}" 
+                                       class="btn-sm btn-danger"
+                                       onclick="return confirm('Decline this booking?')">
+                                        ✗ Decline
+                                    </a>
+                                {% elif b.status == 'confirmed' %}
+                                    <a href="{% url 'update_booking_status' b.pk 'in_progress' %}" 
+                                       class="btn-sm btn-primary"
+                                       onclick="return confirm('Start this job?')">
+                                        ▶ Start
+                                    </a>
+                                    <a href="{% url 'update_booking_status' b.pk 'cancelled' %}" 
+                                       class="btn-sm btn-danger"
+                                       onclick="return confirm('Cancel this confirmed booking?')">
+                                        ✗ Cancel
+                                    </a>
+                                {% elif b.status == 'in_progress' %}
+                                    <a href="{% url 'update_booking_status' b.pk 'completed' %}" 
+                                       class="btn-sm btn-success"
+                                       onclick="return confirm('Mark as completed?')">
+                                        ✅ Complete
+                                    </a>
+                                {% else %}
+                                    <span style="color: #999;">—</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <p>No bookings yet</p>
+                            <p style="font-size: 0.85rem; margin-top: 0.5rem;">
+                                Once homeowners book your services, they'll appear here.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+       
+    </div>
+</div>
+
+<script>
+    function filterBookings(status) {
+        const rows = document.querySelectorAll('#bookingsTable tbody tr');
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+            if (row.getAttribute('data-status') === status) {
+                row.style.display = '';
+                visibleCount++;
+            } else if (status === 'all') {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        // Show notification if no results
+        if (visibleCount === 0 && status !== 'all') {
+            alert(`No ${status} bookings found.`);
+        }
+    }
+</script>
+{% endblock %}

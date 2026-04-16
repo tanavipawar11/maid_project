@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ maid.user.get_full_name }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width:500px; padding-top:2rem;">
+    <h2>Book {{ maid.user.get_full_name }}</h2>
+    <p style="color:var(--text-light);">Rate: ₹{{ maid.hourly_rate }}/hr</p>
+    <form method="post" class="card" style="margin-top:1rem;">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group"><label>{{ field.label }}</label>{{ field }}</div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Booking</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up as {{ role }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width:500px; padding-top:3rem;">
+    <h2>Sign Up as {{ role }}</h2>
+    <form method="post" class="card" style="margin-top:1rem;">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<small style="color:#e74c3c;">{{ field.errors.0 }}</small>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+    </form>
+    <p style="text-align:center; margin-top:1rem; font-size:0.9rem;">Already have an account? <a href="{% url 'login' %}" style="color:var(--sage);">Login</a></p>
+</div>
+{% endblock %}

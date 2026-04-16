@@ -1,0 +1,603 @@
+{% extends 'base.html' %}
+{% block title %}Find Maids - HomeMaid Finder{% endblock %}
+{% block content %}
+<style>
+    .search-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h2 {
+        font-size: 2rem;
+        color: #333;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .page-header p {
+        color: #666;
+        font-size: 1rem;
+    }
+
+    /* Advanced Search Section */
+    .search-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .search-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: flex-end;
+    }
+
+    .search-group {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .search-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #555;
+        font-size: 0.85rem;
+    }
+
+    .search-group input,
+    .search-group select {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .search-group input:focus,
+    .search-group select:focus {
+        outline: none;
+        border-color: #5ac3b0;
+        box-shadow: 0 0 0 3px rgba(90,195,176,0.1);
+    }
+
+    .search-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-search {
+        background: #5ac3b0;
+        color: white;
+        padding: 0.7rem 1.5rem;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-search:hover {
+        background: #3a9b8a;
+        transform: translateY(-2px);
+    }
+
+    .btn-reset {
+        background: #f0f0f0;
+        color: #666;
+        padding: 0.7rem 1.5rem;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-reset:hover {
+        background: #e0e0e0;
+        transform: translateY(-2px);
+    }
+
+    /* Results Header */
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .results-count {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .results-count strong {
+        color: #5ac3b0;
+        font-size: 1.2rem;
+    }
+
+    .sort-options {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .sort-options label {
+        color: #666;
+        font-size: 0.85rem;
+    }
+
+    .sort-select {
+        padding: 0.4rem 0.8rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    /* Maid Cards Grid */
+    .maids-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .maid-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        position: relative;
+    }
+
+    .maid-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .card-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: #f7cd46;
+        color: #333;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        z-index: 1;
+    }
+
+    .card-badge.verified {
+        background: #5ac3b0;
+        color: white;
+    }
+
+    .maid-avatar {
+        text-align: center;
+        padding: 1.5rem 1.5rem 0.5rem;
+        position: relative;
+    }
+
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #5ac3b0, #3a9b8a);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: white;
+        box-shadow: 0 5px 15px rgba(90,195,176,0.3);
+    }
+
+    .maid-info {
+        padding: 0 1.5rem;
+        text-align: center;
+    }
+
+    .maid-info h3 {
+        margin-bottom: 0.25rem;
+        color: #333;
+        font-size: 1.2rem;
+    }
+
+    .service-tag {
+        display: inline-block;
+        background: #f7cd46;
+        color: #333;
+        padding: 0.2rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin: 0.5rem 0;
+    }
+
+    .rating {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        margin: 0.5rem 0;
+        color: #f7cd46;
+        font-weight: 600;
+    }
+
+    .rating-value {
+        color: #333;
+        font-weight: bold;
+    }
+
+    .review-count {
+        color: #999;
+        font-size: 0.8rem;
+    }
+
+    .rate {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #de5935;
+        margin: 0.5rem 0;
+    }
+
+    .rate small {
+        font-size: 0.8rem;
+        color: #666;
+        font-weight: normal;
+    }
+
+    .maid-details {
+        padding: 0.5rem 1.5rem;
+        border-top: 1px solid #f0f0f0;
+        border-bottom: 1px solid #f0f0f0;
+        margin: 0.5rem 0;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.3rem 0;
+        font-size: 0.85rem;
+    }
+
+    .detail-label {
+        color: #666;
+    }
+
+    .detail-value {
+        color: #333;
+        font-weight: 500;
+    }
+
+    .card-actions {
+        padding: 1rem 1.5rem;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-view {
+        flex: 1;
+        background: transparent;
+        border: 2px solid #5ac3b0;
+        color: #5ac3b0;
+        padding: 0.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        text-align: center;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-view:hover {
+        background: #5ac3b0;
+        color: white;
+    }
+
+    .btn-book {
+        flex: 1;
+        background: #de5935;
+        color: white;
+        border: none;
+        padding: 0.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        text-align: center;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-book:hover {
+        background: #c44a2a;
+        transform: translateY(-2px);
+    }
+
+    .btn-book.disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem;
+        background: white;
+        border-radius: 20px;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .page-link {
+        padding: 0.5rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #666;
+        transition: all 0.3s ease;
+    }
+
+    .page-link:hover {
+        border-color: #5ac3b0;
+        color: #5ac3b0;
+    }
+
+    .page-link.active {
+        background: #5ac3b0;
+        border-color: #5ac3b0;
+        color: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .search-container {
+            padding: 1rem;
+        }
+        
+        .search-form {
+            flex-direction: column;
+        }
+        
+        .search-group {
+            width: 100%;
+        }
+        
+        .search-actions {
+            width: 100%;
+        }
+        
+        .btn-search,
+        .btn-reset {
+            flex: 1;
+        }
+        
+        .results-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .maids-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="search-container">
+    <div class="page-header">
+        <h2>
+            <span>🔍</span> Find a Maid
+        </h2>
+        <p>Search for trusted and verified maids in your city</p>
+    </div>
+
+    <!-- Advanced Search Section -->
+    <div class="search-section">
+        <form method="get" class="search-form">
+            <div class="search-group">
+                <label>📍 City / Location</label>
+                <input type="text" name="city" placeholder="Enter city name..." value="{{ city }}">
+            </div>
+            
+            <div class="search-group">
+                <label>🛠️ Service Type</label>
+                <select name="service">
+                    <option value="">All Services</option>
+                    {% for val, label in service_choices %}
+                    <option value="{{ val }}" {% if service == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+<!--             
+            <div class="search-group">
+                <label>⭐ Minimum Rating</label>
+                <select name="min_rating">
+                    <option value="">Any Rating</option>
+                    <option value="4.5" {% if min_rating == '4.5' %}selected{% endif %}>4.5+ Stars</option>
+                    <option value="4.0" {% if min_rating == '4.0' %}selected{% endif %}>4.0+ Stars</option>
+                    <option value="3.5" {% if min_rating == '3.5' %}selected{% endif %}>3.5+ Stars</option>
+                    <option value="3.0" {% if min_rating == '3.0' %}selected{% endif %}>3.0+ Stars</option>
+                </select>
+            </div> -->
+            
+            <!-- <div class="search-group">
+                <label>💰 Max Hourly Rate</label>
+                <select name="max_rate">
+                    <option value="">Any Rate</option>
+                    <option value="200" {% if max_rate == '200' %}selected{% endif %}>₹200/hr</option>
+                    <option value="300" {% if max_rate == '300' %}selected{% endif %}>₹300/hr</option>
+                    <option value="400" {% if max_rate == '400' %}selected{% endif %}>₹400/hr</option>
+                    <option value="500" {% if max_rate == '500' %}selected{% endif %}>₹500/hr</option>
+                </select>
+            </div> -->
+            
+            <div class="search-actions">
+                <button type="submit" class="btn-search">🔍 Search</button>
+                <a href="{% url 'search_maids' %}" class="btn-reset">↺ Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Header
+    <div class="results-header">
+        <div class="results-count">
+            Found <strong>{{ maids|length }}</strong> {% if maids|length == 1 %}maid{% else %}maids{% endif %} matching your criteria
+        </div>
+        <div class="sort-options">
+            <label>Sort by:</label>
+            <select class="sort-select" id="sortSelect">
+                <option value="rating">⭐ Rating (High to Low)</option>
+                <option value="price_low">💰 Price (Low to High)</option>
+                <option value="price_high">💰 Price (High to Low)</option>
+                <option value="experience">📅 Experience (High to Low)</option>
+            </select>
+        </div>
+    </div> -->
+
+    <!-- Maids Grid -->
+    <div class="maids-grid" id="maidsGrid">
+        {% for m in maids %}
+        <div class="maid-card" 
+             data-rating="{{ m.rating|default:0 }}" 
+             data-price="{{ m.hourly_rate }}" 
+             data-experience="{{ m.experience_years }}">
+            {% if m.rating >= 4.5 %}
+                <div class="card-badge verified">⭐ Top Rated</div>
+            {% elif m.verified %}
+                <div class="card-badge verified">✓ Verified</div>
+            {% endif %}
+            
+            <div class="maid-avatar">
+                <div class="avatar-circle">
+                    {{ m.user.first_name|first }}{{ m.user.last_name|first }}
+                </div>
+            </div>
+            
+            <div class="maid-info">
+                <h3>{{ m.user.get_full_name }}</h3>
+                <span class="service-tag">{{ m.get_services_display }}</span>
+                <div class="rating">
+                    <span>⭐</span>
+                    <span class="rating-value">{{ m.rating|default:"0.0" }}</span>
+                    <span class="review-count">({{ m.total_reviews|default:"0" }} reviews)</span>
+                </div>
+                <div class="rate">
+                    ₹{{ m.hourly_rate }}<small>/hr</small>
+                </div>
+            </div>
+            
+            <div class="maid-details">
+                <div class="detail-item">
+                    <span class="detail-label">📍 Location</span>
+                    <span class="detail-value">{{ m.user.city|default:"Not specified" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">📅 Experience</span>
+                    <span class="detail-value">{{ m.experience_years }} years</span>
+                </div>
+                <!-- <div class="detail-item">
+                    <span class="detail-label">✅ Completed Jobs</span>
+                    <span class="detail-value">{{ m.completed_jobs|default:"0" }}</span>
+                </div> -->
+            </div>
+            
+            <div class="card-actions">
+                <a href="{% url 'maid_detail' m.pk %}" class="btn-view">View Profile</a>
+                {% if user.is_authenticated and user.role == 'homeowner' %}
+                    <a href="{% url 'create_booking' m.pk %}" class="btn-book">Book Now</a>
+                {% elif not user.is_authenticated %}
+                    <a href="{% url 'login' %}" class="btn-book">Login to Book</a>
+                {% elif user.role == 'maid' %}
+                    <a href="#" class="btn-book disabled" onclick="return false;">You are a maid</a>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>No maids found</h3>
+            <p style="color: #666; margin-top: 0.5rem;">
+                Try adjusting your search filters or explore different cities.
+            </p>
+            <a href="{% url 'search_maids' %}" class="btn-search" style="display: inline-block; margin-top: 1rem;">
+                Clear All Filters
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination (if needed) -->
+    {% if maids.has_other_pages %}
+    <div class="pagination">
+        {% if maids.has_previous %}
+            <a href="?page={{ maids.previous_page_number }}" class="page-link">← Previous</a>
+        {% endif %}
+        
+        {% for num in maids.paginator.page_range %}
+            {% if maids.number == num %}
+                <span class="page-link active">{{ num }}</span>
+            {% else %}
+                <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if maids.has_next %}
+            <a href="?page={{ maids.next_page_number }}" class="page-link">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Sort functionality
+    document.getElementById('sortSelect').addEventListener('change', function() {
+        const sortBy = this.value;
+        const grid = document.getElementById('maidsGrid');
+        const cards = Array.from(grid.getElementsByClassName('maid-card'));
+        
+        cards.sort((a, b) => {
+            if (sortBy === 'rating') {
+                return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+            } else if (sortBy === 'price_low') {
+                return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+            } else if (sortBy === 'price_high') {
+                return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+            } else if (sortBy === 'experience') {
+                return parseFloat(b.dataset.experience) - parseFloat(a.dataset.experience);
+            }
+            return 0;
+        });
+        
+        // Reorder the grid
+        cards.forEach(card => grid.appendChild(card));
+    });
+</script>
+{% endblock %}

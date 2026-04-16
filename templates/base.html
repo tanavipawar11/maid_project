@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HomeMaid Finder{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fafafa;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .navbar-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-decoration: none;
+            background: linear-gradient(135deg, #5ac3b0, #3a9b8a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #de5935, #c44a2a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        .nav-links a:not(.btn):after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #de5935;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:not(.btn):hover:after {
+            width: 100%;
+        }
+
+        .nav-links a:not(.btn):hover {
+            color: #de5935;
+        }
+
+        .welcome-user {
+            background: linear-gradient(135deg, #f7cd46, #f5c542);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #5ac3b0;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3a9b8a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(90,195,176,0.3);
+        }
+
+        .btn-outline {
+            border: 2px solid #5ac3b0;
+            color: #5ac3b0;
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            background: #5ac3b0;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Messages */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .messages {
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .msg {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .msg-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .msg-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .msg-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer p {
+            opacity: 0.8;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .navbar-inner {
+                flex-direction: column;
+                padding: 1rem;
+            }
+
+            .nav-links {
+                justify-content: center;
+                gap: 1rem;
+            }
+
+            .welcome-user {
+                font-size: 0.8rem;
+                padding: 0.3rem 0.8rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-links {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .nav-links li {
+                width: 100%;
+                text-align: center;
+            }
+
+            .btn {
+                display: inline-block;
+                width: auto;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #5ac3b0;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3a9b8a;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #5ac3b0;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="/" class="logo">Home<span>Maid</span> Finder</a>
+
+            <ul class="nav-links">
+                <li><a href="{% url 'search_maids' %}">
+                    <span>🔍</span> Find Maids
+                </a></li>
+
+                {% if user.is_authenticated %}
+                <!-- Show User Name with Avatar -->
+                <li class="welcome-user">
+                    {% if user.role == 'maid' %}
+                        🧹
+                    {% else %}
+                        🏠
+                    {% endif %}
+                    <strong>{{ user.first_name }} {{ user.last_name }}</strong>
+                </li>
+
+                {% if user.role == 'maid' %}
+                <li><a href="{% url 'maid_dashboard' %}">
+                    📊 Dashboard
+                </a></li>
+                {% else %}
+                <li><a href="{% url 'homeowner_dashboard' %}">
+                    📅 My Bookings
+                </a></li>
+                {% endif %}
+
+                <li>
+                    <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">
+                        🚪 Logout
+                    </a>
+                </li>
+
+                {% else %}
+                <li><a href="{% url 'login' %}">
+                    🔑 Login
+                </a></li>
+
+                <li>
+                    <a href="{% url 'signup_choice' %}" class="btn btn-primary btn-sm">
+                        ✨ Sign Up
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="container messages">
+        {% for msg in messages %}
+        <div class="msg msg-{{ msg.tags }}">
+            {% if msg.tags == 'success' %}✅
+            {% elif msg.tags == 'error' %}❌
+            {% elif msg.tags == 'warning' %}⚠️
+            {% elif msg.tags == 'info' %}ℹ️
+            {% endif %}
+            {{ msg }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>© 2025 HomeMaid Finder. Built with ❤️ | 
+            <a href="#" style="color: #f7cd46; text-decoration: none;">About</a> | 
+            <a href="#" style="color: #f7cd46; text-decoration: none;">Contact</a> | 
+            <a href="#" style="color: #f7cd46; text-decoration: none;">Privacy Policy</a>
+        </p>
+        <p style="font-size: 0.85rem; margin-top: 0.5rem;">
+            Making homes happier, one maid at a time ✨
+        </p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>
